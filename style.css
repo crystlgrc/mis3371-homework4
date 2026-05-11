@@ -1,0 +1,25 @@
+<!--
+Program name:patient-form.html
+Author: Crystal Garcia
+Date created: 02/13/2026
+Date last edited: 02/27/2026
+Version: 1.0
+Description: Bluebonnet Medical Patient Registration Form for MIS 3371
+-->
+
+#banner {
+background-color:#99acff;
+padding:15px;
+display:flex;
+align-items:center;
+gap:20px;
+}
+
+#banner img {
+height:90px;
+}
+
+#headertext {
+display:flex;
+flex-direction:column;
+}

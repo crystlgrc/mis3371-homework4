@@ -1,0 +1,242 @@
+<!--
+Program name:patient-form.html
+Author: Crystal Garcia
+Date created: 02/13/2026
+Date last edited: 05/10/2026
+Version: 4.0
+Description: Bluebonnet Medical Patient Registration Form for MIS 3371
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bluebonnet Medical Patient Registration Form</title>
+
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+
+<script>
+function setDate() {
+  var today = new Date();
+  document.getElementById("date").innerHTML =
+  today.toLocaleDateString("en-US",{weekday:"long", year:"numeric", month:"long", day:"numeric"});
+}
+</script>
+
+</head>
+
+<body onload="setDate(); loadStates(); checkCookie(); loadLocalStorage();">
+
+<div id="banner">
+<img src="logo.png" width="100" alt="Bluebonnet Medical logo">
+<div>
+<h1>Patient Portal Registration Form</h1>
+<p>Today is: <span id="date"></span></p>
+<p id="welcomeMessage">Welcome New User</p>
+<div id="notUserBox"></div>
+</div>
+</div>
+
+<p>Use tab keys to move from one input field to the next.</p>
+
+<h3 class="left-title">Bluebonnet Medical Health Resource</h3>
+<iframe src="https://www.cdc.gov" width="600" height="250" title="CDC Health Information"></iframe>
+
+<form name="registration" id="registration" action="thankyou.html" onsubmit="return finalSubmitCheck();">
+
+<ul>
+<li><label for="rememberMe">Remember Me:</label></li>
+<li>
+  <input type="checkbox" id="rememberMe" name="rememberMe" checked>
+  <span>Save my name and non-secure form information for next time.</span>
+</li>
+
+<li><label for="userid">User ID:</label></li>
+<li>
+  <input type="text" id="userid" name="userid" maxlength="20"
+    title="5 to 20 characters. Must start with a letter. Letters, numbers, dash, and underscore only."
+    pattern="[A-Za-z][A-Za-z0-9_-]{4,19}"
+    oninput="validateUserID()" onblur="validateUserID(); saveLocalStorage()" required />
+  <span class="error" id="userid-error"></span>
+</li>
+
+<li><label for="passid">Password:</label></li>
+<li>
+  <input type="password" id="passid" name="passid"
+    title="At least 8 characters with 1 uppercase letter, 1 lowercase letter, and 1 number."
+    oninput="validatePassword()" onblur="validatePassword()" required />
+  <span class="error" id="passid-error"></span>
+</li>
+
+<li><label for="passid2">Re-enter Password:</label></li>
+<li>
+  <input type="password" id="passid2" name="passid2"
+    title="Re-enter the same password exactly."
+    oninput="validatePasswordMatch()" onblur="validatePasswordMatch()" required />
+  <span class="error" id="passid2-error"></span>
+</li>
+
+<li><label for="fname">First Name:</label></li>
+<li>
+  <input type="text" id="fname" name="fname" maxlength="30"
+    title="1 to 30 characters. Letters, apostrophes, and dashes only."
+    pattern="[A-Za-z'-]{1,30}"
+    oninput="validateFirstName()" onblur="validateFirstName(); saveLocalStorage()" required />
+  <span class="error" id="fname-error"></span>
+</li>
+
+<li><label for="mi">MI:</label></li>
+<li>
+  <input type="text" id="mi" name="mi" maxlength="1"
+    title="Optional. One letter only."
+    pattern="[A-Za-z]?"
+    oninput="validateMI()" onblur="validateMI(); saveLocalStorage()" />
+  <span class="error" id="mi-error"></span>
+</li>
+
+<li><label for="lname">Last Name:</label></li>
+<li>
+  <input type="text" id="lname" name="lname" maxlength="30"
+    title="1 to 30 characters. Letters, apostrophes, and dashes only."
+    pattern="[A-Za-z'-]{1,30}"
+    oninput="validateLastName()" onblur="validateLastName(); saveLocalStorage()" required />
+  <span class="error" id="lname-error"></span>
+</li>
+
+<li><label for="dob">Date of Birth:</label></li>
+<li>
+  <input type="date" id="dob" name="dob"
+    title="Enter a valid birth date. It cannot be in the future or more than 120 years ago."
+    oninput="validateDOB()" onblur="validateDOB(); saveLocalStorage()" required />
+  <span class="error" id="dob-error"></span>
+</li>
+
+<li><label for="ssn">SSN:</label></li>
+<li>
+  <input type="password" id="ssn" name="ssn" maxlength="11"
+    placeholder="123-45-6789"
+    title="Enter a 9-digit SSN. Dashes will be formatted as you type."
+    oninput="formatSSN(); validateSSN()" onblur="validateSSN()" required />
+  <span class="error" id="ssn-error"></span>
+</li>
+
+<li><label for="addr1">Address Line 1:</label></li>
+<li>
+  <input type="text" id="addr1" name="addr1" maxlength="30"
+    title="Required. Enter 2 to 30 characters."
+    pattern=".{2,30}"
+    oninput="validateAddress1()" onblur="validateAddress1(); saveLocalStorage()" required />
+  <span class="error" id="addr1-error"></span>
+</li>
+
+<li><label for="addr2">Address Line 2:</label></li>
+<li>
+  <input type="text" id="addr2" name="addr2" maxlength="30"
+    title="Optional. If entered, use 2 to 30 characters."
+    oninput="validateAddress2()" onblur="validateAddress2(); saveLocalStorage()" />
+  <span class="error" id="addr2-error"></span>
+</li>
+
+<li><label for="city">City:</label></li>
+<li>
+  <input type="text" id="city" name="city" maxlength="30"
+    title="Required. Enter 2 to 30 characters."
+    pattern=".{2,30}"
+    oninput="validateCity()" onblur="validateCity(); saveLocalStorage()" required />
+  <span class="error" id="city-error"></span>
+</li>
+
+<li><label for="state">State:</label></li>
+<li>
+  <select id="state" name="state" title="Select your state." onchange="validateState(); saveLocalStorage()" required>
+    <option value="">Loading states...</option>
+  </select>
+  <span class="error" id="state-error"></span>
+</li>
+
+<li><label for="zip">Zip Code:</label></li>
+<li>
+  <input type="text" id="zip" name="zip" maxlength="5"
+    title="Enter 5 digits only."
+    pattern="\d{5}"
+    oninput="validateZip()" onblur="validateZip(); saveLocalStorage()" required />
+  <span class="error" id="zip-error"></span>
+</li>
+
+<li><label for="email">Email:</label></li>
+<li>
+  <input type="email" id="email" name="email"
+    title="Enter a valid email in the format name@domain.tld."
+    pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[A-Za-z]{2,}"
+    oninput="validateEmail()" onblur="validateEmail(); saveLocalStorage()" required />
+  <span class="error" id="email-error"></span>
+</li>
+
+<li><label for="phone">Phone:</label></li>
+<li>
+  <input type="tel" id="phone" name="phone" maxlength="12"
+    placeholder="713-555-1234"
+    title="Enter phone number in the format 000-000-0000."
+    pattern="\d{3}-\d{3}-\d{4}"
+    oninput="validatePhone()" onblur="validatePhone(); saveLocalStorage()" required />
+  <span class="error" id="phone-error"></span>
+</li>
+
+<li><label for="symptoms">Describe Symptoms:</label></li>
+<li>
+  <textarea id="symptoms" name="symptoms" rows="3" cols="50"
+    title="Describe symptoms or concerns here."
+    onblur="validateTextArea(); saveLocalStorage()"></textarea>
+  <span class="error" id="symptoms-error"></span>
+</li>
+
+<li><label>Medical History:</label></li>
+<li>
+  <input type="checkbox" id="hx1" name="hx1" value="Chicken Pox" onchange="saveLocalStorage()"> <label for="hx1">Chicken Pox</label>
+  <input type="checkbox" id="hx2" name="hx2" value="Measles" onchange="saveLocalStorage()"> <label for="hx2">Measles</label>
+  <input type="checkbox" id="hx3" name="hx3" value="Covid-19" onchange="saveLocalStorage()"> <label for="hx3">Covid-19</label>
+  <input type="checkbox" id="hx4" name="hx4" value="Tetanus" onchange="saveLocalStorage()"> <label for="hx4">Tetanus</label>
+  <input type="checkbox" id="hx5" name="hx5" value="Small Pox" onchange="saveLocalStorage()"> <label for="hx5">Small Pox</label>
+</li>
+
+<li><label>Gender:</label></li>
+<li>
+  <input type="radio" id="gender1" name="gender" value="Male" onchange="saveLocalStorage()"> <label for="gender1">Male</label>
+  <input type="radio" id="gender2" name="gender" value="Female" onchange="saveLocalStorage()"> <label for="gender2">Female</label>
+  <input type="radio" id="gender3" name="gender" value="Other" onchange="saveLocalStorage()"> <label for="gender3">Other</label>
+</li>
+
+<li><label>Vaccinated:</label></li>
+<li>
+  <input type="radio" id="vax1" name="vax" value="Yes" onchange="saveLocalStorage()"> <label for="vax1">Yes</label>
+  <input type="radio" id="vax2" name="vax" value="No" onchange="saveLocalStorage()"> <label for="vax2">No</label>
+</li>
+
+<li><label>Insurance:</label></li>
+<li>
+  <input type="radio" id="ins1" name="ins" value="Yes" onchange="saveLocalStorage()"> <label for="ins1">Yes</label>
+  <input type="radio" id="ins2" name="ins" value="No" onchange="saveLocalStorage()"> <label for="ins2">No</label>
+</li>
+
+<li><label for="health">Health (1-10):</label></li>
+<li>
+  <input type="range" id="health" name="health" min="1" max="10" value="5" oninput="updateSliderValue(this.value); saveLocalStorage()">
+  <span id="sliderValue">5</span>
+</li>
+
+<li>
+  <input type="button" value="VALIDATE" onclick="runValidation()">
+  <input type="reset" value="CLEAR AND START OVER" onclick="newUser()">
+  <input type="submit" id="submitBtn" value="Submit" style="display:none;">
+</li>
+</ul>
+
+</form>
+
+<div id="footer">
+<button onclick="alert('Contact Bluebonnet Medical')">CONTACT US</button>
+</div>
+
+</body>
+</html>
